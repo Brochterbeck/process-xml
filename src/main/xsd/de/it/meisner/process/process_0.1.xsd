@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema targetNamespace="http://meisner-it.de/xml/process"
+	xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	xmlns:process="http://meisner-it.de/xml/process"
+	elementFormDefault="qualified">
+
+	<xs:element name="tree" type="process:treeType">
+		<xs:unique name="unique-module-id">
+			<xs:selector xpath="process:module" />
+			<xs:field xpath="@id" />
+		</xs:unique>
+	</xs:element>
+
+	<xs:attributeGroup name="initialAttributes">
+		<xs:attribute name="key" use="required"
+			type="xs:normalizedString" />
+		<xs:attribute name="value" use="optional"
+			type="xs:normalizedString" default="" />
+	</xs:attributeGroup>
+
+	<xs:attributeGroup name="stepAttributes">
+		<xs:attribute name="command" use="required"
+			type="xs:normalizedString" />
+		<xs:attribute name="condition" use="optional"
+			type="xs:normalizedString" default="true" />
+	</xs:attributeGroup>
+
+	<xs:attributeGroup name="transitionAttributes">
+		<xs:attribute name="target" use="required"
+			type="xs:normalizedString">
+		</xs:attribute>
+		<xs:attribute name="condition" use="optional"
+			type="xs:normalizedString" default="true">
+		</xs:attribute>
+	</xs:attributeGroup>
+
+	<xs:attributeGroup name="filterAttributes">
+		<xs:attribute name="attribute" use="required"
+			type="xs:normalizedString" />
+		<xs:attribute name="condition" use="optional"
+			type="xs:normalizedString" default="true" />
+	</xs:attributeGroup>
+	
+	<xs:complexType name="dummyType">
+		<xs:annotation>
+			<xs:documentation> Defines a type in the Module-Tree that has a
+				unique UID.
+			</xs:documentation>
+		</xs:annotation>
+	</xs:complexType>
+
+	<xs:complexType name="identificationalType">
+		<xs:annotation>
+			<xs:documentation> Defines a type in the Module-Tree that has a
+				unique UID.
+			</xs:documentation>
+		</xs:annotation>
+		<xs:attribute name="id" use="required">
+			<xs:simpleType>
+				<xs:restriction base="xs:token">
+					<xs:minLength value="1" />
+				</xs:restriction>
+			</xs:simpleType>
+		</xs:attribute>
+	</xs:complexType>
+
+	<xs:complexType name="treeType">
+		<xs:annotation>
+			<xs:documentation> Represents a Process Tree
+			</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="name" type="xs:string">
+				<xs:annotation>
+					<xs:documentation> The name of the Tree.
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="description" type="xs:string" />
+			<xs:element name="modules" type="process:modulesType"
+				maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation> Defines the modules of the tree. The UID
+						AKA name
+						of modules must be unique within the tree.
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	
+	<xs:complexType name="modulesType">
+		<xs:annotation>
+			<xs:documentation> Defines a module container
+			</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="process:identificationalType">
+				<xs:choice maxOccurs="unbounded" minOccurs="0">
+					<xs:element name="initial"
+						type="process:initialModuleType"/>
+					<xs:element name="process"
+						type="process:processModuleType"/>
+					<xs:element name="end"
+						type="process:endModuleType"/>
+				</xs:choice>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+
+	<xs:complexType name="moduleType">
+		<xs:annotation>
+			<xs:documentation> Defines a module
+			</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="process:identificationalType">
+<!-- 			<xs:choice>
+					<xs:element name="transitions"
+						type="process:transitionsType" minOccurs="0" maxOccurs="1" />
+				</xs:choice> -->
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	
+	<xs:complexType name="initialModuleType">
+		<xs:annotation>
+			<xs:documentation> Defines a module
+			</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="process:moduleType">
+				<xs:choice>
+					<xs:element name="configuration" type="process:initialConfigurationType" minOccurs="0" maxOccurs="1" />
+					<xs:element name="transitions" type="process:transitionsType" minOccurs="1" maxOccurs="1" />
+				</xs:choice>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	
+	<xs:complexType name="processModuleType">
+		<xs:annotation>
+			<xs:documentation> Defines a module
+			</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="process:moduleType">
+				<xs:choice>
+					<xs:element name="configuration" type="process:processConfigurationType" minOccurs="0" maxOccurs="1" />
+					<xs:element name="transitions" type="process:transitionsType" minOccurs="1" maxOccurs="1" />
+				</xs:choice>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	
+	<xs:complexType name="endModuleType">
+		<xs:annotation>
+			<xs:documentation> Defines a module
+			</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="process:moduleType">
+				<xs:choice>
+					<xs:element name="configuration" type="process:endConfigurationType" minOccurs="0" maxOccurs="1" />
+				</xs:choice>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	
+	<xs:complexType name="transitionsType">
+		<xs:annotation>
+			<xs:documentation>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="transition"
+				type="process:transitionType" maxOccurs="unbounded" />
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="transitionType">
+		<xs:attributeGroup
+			ref="process:transitionAttributes" />
+	</xs:complexType>
+	
+	<xs:complexType name="initialConfigurationType">
+		<xs:annotation>
+			<xs:documentation> The configuration of the initial module
+			</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+				<xs:element name="initial" maxOccurs="unbounded" minOccurs="0" type="process:initialType" />
+		</xs:sequence>
+	</xs:complexType>
+	
+	<xs:complexType name="processConfigurationType">
+		<xs:annotation>
+			<xs:documentation> The configuration of the initial module
+			</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+				<xs:element name="step" maxOccurs="unbounded" minOccurs="0" type="process:stepType" />
+		</xs:sequence>
+	</xs:complexType>
+	
+	<xs:complexType name="endConfigurationType">
+		<xs:annotation>
+			<xs:documentation> The configuration of the initial module
+			</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+				<xs:element name="filter" maxOccurs="unbounded" minOccurs="0" type="process:filterType" />
+		</xs:sequence>
+	</xs:complexType>
+
+<!-- 	<xs:complexType name="initialType">
+		<xs:attributeGroup ref="process:initialAttributes" />
+	</xs:complexType> -->
+	
+	<xs:complexType name="initialType">
+		<xs:complexContent>
+			<xs:extension base="process:dummyType">
+				<xs:sequence>
+					<xs:element name="item" maxOccurs="unbounded" minOccurs="0" type="process:initialItemType" />
+				</xs:sequence>
+				<xs:attributeGroup ref="process:initialAttributes" />
+			</xs:extension>
+		</xs:complexContent> 
+	</xs:complexType>
+	
+	<xs:complexType name="initialItemType">
+		<xs:annotation>
+			<xs:documentation> The configuration of the initial Item
+			</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+				<xs:element name="itemConfig" maxOccurs="unbounded" minOccurs="0" type="process:initialType" />
+		</xs:sequence>
+	</xs:complexType>
+
+	<xs:complexType name="stepType">
+		<xs:attributeGroup ref="process:stepAttributes" />
+	</xs:complexType>
+
+	<xs:complexType name="filterType">
+		<xs:attributeGroup ref="process:filterAttributes" />
+	</xs:complexType>
+
+</xs:schema>
